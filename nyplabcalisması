@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+enum CihazTuru
+{
+    Lamba,
+    Klima,
+    GuvenlikSistemi
+}
+
+class Cihaz
+{
+    public int Kimlik { get; set; }
+    public string Ad { get; set; }
+    public CihazTuru Tur { get; set; }
+    public bool AcikMi { get; private set; }
+
+    public Cihaz(int kimlik, string ad, CihazTuru tur)
+    {
+        Kimlik = kimlik;
+        Ad = ad;
+        Tur = tur;
+        AcikMi = false; // Yeni olusturulan cihaz baslangicta kapali
+    }
+
+    public void Ac()
+    {
+        if (AcikMi)
+        {
+            Console.WriteLine($"'{Ad}' (ID: {Kimlik}) zaten acik.");
+            return;
+        }
+
+        AcikMi = true;
+        Console.WriteLine($"'{Ad}' (ID: {Kimlik}) acildi.");
+    }
+
+    public void Kapat()
+    {
+        if (!AcikMi)
+        {
+            Console.WriteLine($"'{Ad}' (ID: {Kimlik}) zaten kapali.");
+            return;
+        }
+
+        AcikMi = false;
+        Console.WriteLine($"'{Ad}' (ID: {Kimlik}) kapatildi.");
+    }
+
+    public void BilgileriGoster()
+    {
+        string durum = AcikMi ? "Acik" : "Kapali";
+        Console.WriteLine($"ID: {Kimlik} | Ad: {Ad} | Tur: {Tur} | Durum: {durum}");
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        List<Cihaz> cihazlar = new List<Cihaz>
+        {
+            new Cihaz(1, "Salon Avizesi", CihazTuru.Lamba),
+            new Cihaz(2, "Yatak Odasi Klimasi", CihazTuru.Klima),
+            new Cihaz(3, "Kapi Alarmi", CihazTuru.GuvenlikSistemi)
+        };
+
+        bool devam = true;
+        while (devam)
+        {
+            Console.WriteLine("\n--- AKILLI EV CIHAZ YONETIMI ---");
+            Console.WriteLine("1. Cihazlari Listele");
+            Console.WriteLine("2. Yeni Cihaz Ekle");
+            Console.WriteLine("3. Cihaz Ac");
+            Console.WriteLine("4. Cihaz Kapat");
+            Console.WriteLine("0. Cikis");
+            Console.Write("Seciminiz: ");
+
+            string secim = Console.ReadLine();
+            Console.WriteLine();
+
+            switch (secim)
+            {
+                case "1":
+                    CihazlariListele(cihazlar);
+                    break;
+                case "2":
+                    YeniCihazEkle(cihazlar);
+                    break;
+                case "3":
+                    CihazDurumDegistir(cihazlar, ac: true);
+                    break;
+                case "4":
+                    CihazDurumDegistir(cihazlar, ac: false);
+                    break;
+                case "0":
+                    devam = false;
+                    break;
+                default:
+                    Console.WriteLine("Gecersiz secim. Lutfen tekrar deneyin.");
+                    break;
+            }
+        }
+    }
+
+    static void CihazlariListele(List<Cihaz> cihazlar)
+    {
+        if (cihazlar.Count == 0)
+        {
+            Console.WriteLine("Sistemde kayitli cihaz bulunmuyor.");
+            return;
+        }
+
+        foreach (var cihaz in cihazlar)
+        {
+            cihaz.BilgileriGoster();
+        }
+    }
+
+    static void YeniCihazEkle(List<Cihaz> cihazlar)
+    {
+        Console.Write("Cihaz Kimlik (ID): ");
+        if (!int.TryParse(Console.ReadLine(), out int kimlik))
+        {
+            Console.WriteLine("Hata: Kimlik sayisal bir deger olmalidir.");
+            return;
+        }
+
+        if (cihazlar.Any(c => c.Kimlik == kimlik))
+        {
+            Console.WriteLine($"Hata: {kimlik} kimligine sahip bir cihaz zaten mevcut!");
+            return;
+        }
+
+        Console.Write("Cihaz Adi: ");
+        string ad = Console.ReadLine()?.Trim();
+        if (string.IsNullOrWhiteSpace(ad))
+        {
+            Console.WriteLine("Hata: Cihaz adi bos birakilamaz.");
+            return;
+        }
+
+        Console.WriteLine("Cihaz Turu Secin:");
+        Console.WriteLine("0 - Lamba");
+        Console.WriteLine("1 - Klima");
+        Console.WriteLine("2 - GuvenlikSistemi");
+        Console.Write("Secim: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int turSecim) ||
+            !Enum.IsDefined(typeof(CihazTuru), turSecim))
+        {
+            Console.WriteLine("Hata: Gecersiz cihaz turu.");
+            return;
+        }
+
+        CihazTuru tur = (CihazTuru)turSecim;
+        cihazlar.Add(new Cihaz(kimlik, ad, tur));
+        Console.WriteLine("Yeni cihaz basariyla eklendi.");
+    }
+
+    static void CihazDurumDegistir(List<Cihaz> cihazlar, bool ac)
+    {
+        Console.Write("Islem yapilacak cihaz Kimlik (ID): ");
+        if (!int.TryParse(Console.ReadLine(), out int kimlik))
+        {
+            Console.WriteLine("Hata: Gecerli bir kimlik giriniz.");
+            return;
+        }
+
+        Cihaz bulunanCihaz = cihazlar.FirstOrDefault(c => c.Kimlik == kimlik);
+        if (bulunanCihaz == null)
+        {
+            Console.WriteLine($"Hata: {kimlik} kimligine sahip bir cihaz bulunamadi.");
+            return;
+        }
+
+        if (ac)
+            bulunanCihaz.Ac();
+        else
+            bulunanCihaz.Kapat();
+    }
+}
